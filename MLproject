@@ -2,7 +2,7 @@
 # Regenerate with `chapkit mlproject export main.py`; add --check to fail when it is stale.
 
 name: deep_auto_regressive
-version: 0.1.0
+version: 0.2.0
 target: disease_cases
 supported_period_type: any
 required_covariates:
@@ -13,6 +13,35 @@ allow_free_additional_continuous_covariates: true
 requires_geo: false
 min_prediction_periods: 1
 max_prediction_periods: 12
+hpo_search_space:
+  n_ensemble:
+    values:
+    - 1
+  learning_rate:
+    type: float
+    low: 0.0001
+    high: 0.01
+    log: true
+  context_length:
+    values:
+    - 12
+    - 24
+    - 36
+  rnn_features:
+    values:
+    - 8
+    - 16
+    - 32
+  dropout_rate:
+    type: float
+    low: 0.0
+    high: 0.5
+    step: 0.1
+  input_dropout_rate:
+    type: float
+    low: 0.0
+    high: 0.3
+    step: 0.1
 meta_data:
   display_name: Deep Auto Regressive (weekly and monthly)
   description: 'An experimental deep learning model: an ensemble of recurrent neural networks that forecasts

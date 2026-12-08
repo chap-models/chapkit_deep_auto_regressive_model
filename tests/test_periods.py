@@ -13,7 +13,7 @@ from chapkit_deep_auto_regressive.model import (
     detect_period_type,
     resolve_options,
 )
-from chapkit_deep_auto_regressive.service import AutoRegressiveConfig
+from chapkit_deep_auto_regressive.service import HPO_SEARCH_SPACE, AutoRegressiveConfig, info
 
 
 @pytest.mark.parametrize(
@@ -104,6 +104,21 @@ def test_service_config_defaults_are_the_model_defaults(monkeypatch: pytest.Monk
     options = AutoRegressiveConfig().model_dump(exclude={"prediction_periods", "additional_continuous_covariates"})
     from_config, plain = build_model(options), build_model()
     assert from_config.options == plain.options
+
+
+def test_search_space_candidates_are_valid_option_values() -> None:
+    # Chap rejects a tuning run whose search space names an option the model does
+    # not declare or a value the option does not accept, so check both ends of
+    # each range and every choice against the config.
+    assert info.hpo_search_space == HPO_SEARCH_SPACE
+    for name, spec in HPO_SEARCH_SPACE.items():
+        assert name in MODEL_OPTIONS
+        for value in spec.get("values", [spec.get("low"), spec.get("high")]):
+            assert getattr(AutoRegressiveConfig(**{name: value}), name) == value
+
+
+def test_tuning_trains_a_single_ensemble_member() -> None:
+    assert HPO_SEARCH_SPACE["n_ensemble"] == {"values": [1]}
 
 
 def test_iso_weeks_start_on_their_monday_and_other_formats_are_unchanged() -> None:
