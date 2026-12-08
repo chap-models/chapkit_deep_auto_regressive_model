@@ -238,6 +238,21 @@ It uses 100 epochs by default (`--n-iter`); training time grows linearly with th
 `AR_N_ITER` overrides the epoch count regardless of configuration. The tests and the service
 tests use it (`AR_N_ITER=30`) for a fast pass.
 
+## Tuning
+
+The service declares a search space (`HPO_SEARCH_SPACE` in
+[`service.py`](src/chapkit_deep_auto_regressive/service.py), `hpo_search_space` in the MLproject),
+so Chap can tune the model from 2.9.0 on. It varies `learning_rate` (1e-4 to 1e-2, on a log
+scale), `context_length` (12, 24 or 36), `rnn_features` (8, 16 or 32), `dropout_rate` (0 to 0.5)
+and `input_dropout_rate` (0 to 0.3).
+
+`n_ensemble` is held at 1 while tuning, so each trial trains one network instead of five. The
+configuration tuning picks therefore has one member as well; raise `n_ensemble` in a copy of it
+for the pooled forecast.
+
+The ranges are those of monthly data. For weekly data the recommended `context_length` (52) and
+`learning_rate` (1e-5) are outside them.
+
 
 ## Credits
 
